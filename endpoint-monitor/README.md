@@ -31,13 +31,45 @@ On Windows, the collection identity needs permission to read the Security log. R
 Place laptop snapshots in an access-controlled folder via an approved transfer method. Run this on an analyst machine and open the resulting HTML in a browser.
 
 ```sh
-python3 monitor.py fleet win-laptop-01.json mac-laptop-01.json --stale-hours 30 --out fleet.html
+python3 monitor.py fleet win-laptop-01.json mac-laptop-01.json --stale-hours 1 --out fleet.html
 ```
 
-Use Task Scheduler on Windows or launchd on macOS to schedule the same collection command through your normal device management process. A daily collection pairs with the default 30-hour stale threshold. Schedule report generation separately or rerun it after gathering new snapshots. The prototype writes files locally and has no upload service, live alerting, or installer. Archived snapshots are separate inputs. The HTML view selects the newest snapshot for each device ID.
+Use the admin installers below to schedule collection. Set the fleet freshness threshold to match how often you can transfer snapshots. The collector writes files locally. The fleet report refreshes when regenerated with fresh snapshots. Archived snapshots are separate inputs. The HTML view selects the newest snapshot for each device ID.
 
 ## Coverage boundaries
 
 macOS session history may omit failed sign-ins, screen unlocks, and sessions or power events that were never retained. Its history labels omit the year and UTC offset, so the dashboard displays them as recorded. Power log entries are signals, and one restart may have several related Windows records. Use existing endpoint security or device management for continuous telemetry such as patching, malware detections and encrypted fleet transport. Keep real snapshots and generated fleet reports out of the public repository.
 
 Sources: [Microsoft Get-WinEvent](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent) · [Microsoft Windows Event Forwarding](https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-with-intrusion-detection) · [Apple PowerManagement source](https://github.com/apple-oss-distributions/PowerManagement/blob/main/pmset/pmset.m)
+
+## Admin-only background setup
+
+Run the installer from a trusted local copy of this folder on a managed laptop after notifying its users. Both jobs run on a 15-minute interval by default while the device is awake. Each job writes one latest snapshot and can run when nobody is signed in. The jobs do not wake sleeping laptops. Review the setup on a test laptop before fleet deployment.
+
+**Windows** — install a signed, machine-wide Python 3.9+ under Program Files using your approved software source. In an elevated Windows PowerShell session, supply its actual path:
+
+```powershell
+.\install-windows.ps1 -PythonPath 'C:\Program Files\Python313\python.exe' -DeviceId win-laptop-01
+```
+
+The scheduled task is named `Portfolio Endpoint Monitor`. SYSTEM and local Administrators have access to the install directory and latest snapshot under `%ProgramFiles%\PortfolioEndpointMonitor`. Windows console idle time uses session metadata. Remote sessions are outside this measurement. Stop future collection with `.\install-windows.ps1 -Uninstall` from an elevated session.
+
+**macOS** — use Apple-provided Python 3.9+ from approved developer tools:
+
+```sh
+sudo /bin/bash install-macos.sh mac-laptop-01
+```
+
+The system job is named `org.portfolio.endpoint-monitor`. Root owns the private directory `/Library/PortfolioEndpointMonitor`. Retrieve its snapshot through an approved admin workflow. Stop future collection with `sudo /bin/bash install-macos.sh --uninstall`. Both uninstall commands leave the last snapshot for an administrator to handle under the existing retention policy.
+
+### Read the traffic lights
+
+- **Green — Current.** The snapshot is recent and no configured health check needs attention.
+- **Amber — Review.** The snapshot is older than one hour by default, disk space is below 20%, or a log source is unavailable or capped.
+- **Red — Attention.** The snapshot is older than two hours by default, or available disk space is below 10%.
+
+Tune the freshness cutoff with `fleet --stale-hours`. Run the fleet command again after transferring fresh snapshots. Idle is a separate status. It reports elapsed time since physical console input on Windows or device input on macOS, sampled at collection time. The default idle threshold is 15 minutes, configurable with `--idle-minutes`. Idle data may be unavailable and cannot establish who is at the laptop or whether they are working. The monitor stores elapsed idle time rather than the input itself, and does not collect screenshots, keystrokes, or browsing history.
+
+Background jobs have no network listener or upload function. Keep the installed program, interpreter, logs and fleet reports under admin control. Only move snapshots through an existing authenticated, encrypted company channel with restricted access. Manage user notice, access, and retention through your organisation’s existing policies.
+
+[Microsoft session metadata reference](https://learn.microsoft.com/en-us/windows/win32/api/wtsapi32/ns-wtsapi32-wtsinfow) · [Apple launchd guide](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)
