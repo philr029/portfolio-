@@ -56,23 +56,33 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px}
 @media(max-width:850px){.hero-grid,.feature-grid{grid-template-columns:1fr;gap:30px}.hero{padding:62px 0}.report{max-width:600px}.cards{grid-template-columns:1fr}.section{padding:52px 0}}
 @media(max-width:425px){.wrap{width:calc(100% - 32px)}nav{align-items:flex-start;flex-direction:column;justify-content:center;padding:12px 0;gap:4px}nav ul{gap:19px}.report,.card{padding:20px}h1{font-size:clamp(2.75rem,12vw,3.35rem)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.skip{position:absolute;top:10px;left:10px;z-index:2;padding:8px 12px;background:#fff;transform:translateY(-150%)}
+.skip:focus{transform:none}
+.section-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:26px}
+.section-intro h2{margin-bottom:10px}
+.section-intro p:last-child{color:var(--muted);margin-bottom:0}
+.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tool-grid .card{min-height:190px}
+.card a:hover{text-decoration-thickness:2px}
+@media(max-width:650px){.section-intro{align-items:flex-start;flex-direction:column}.tool-grid{grid-template-columns:1fr}.tool-grid .card{min-height:auto}}
 </style>
 </head>
 <body id="top">
+<a class="skip" href="#main-content">Skip to content</a>
 <header>
 <nav class="wrap" aria-label="Main navigation">
 <a href="#top">Philip Ruttley</a>
-<ul><li><a href="#work">Projects</a></li><li><a href="#about">About</a></li><li><a href="https://github.com/philr029">GitHub ↗</a></li></ul>
+<ul><li><a href="#work">Tools</a></li><li><a href="#projects">Projects</a></li><li><a href="#about">About</a></li><li><a href="https://github.com/philr029">GitHub ↗</a></li></ul>
 </nav>
 </header>
-<main>
+<main id="main-content">
 <section class="hero" aria-labelledby="headline">
 <div class="wrap hero-grid">
 <div>
 <p class="eyebrow">Cybersecurity portfolio</p>
-<h1 id="headline">Security monitoring. Practical automation.</h1>
+<h1 id="headline">Defensive security, built to be used.</h1>
 <p class="lede">I’m Philip Ruttley. I build tools that surface changes in domain reputation, verify IT services, and make results easier to review.</p>
-<div class="actions"><a class="button" href="#triage">Explore sign-in triage</a><a href="https://github.com/philr029">View GitHub ↗</a></div>
+<div class="actions"><a class="button" href="#work">Try the security tools</a><a href="#triage">See the triage case study</a></div>
 </div>
 <figure class="report">
 <figcaption>Illustrative report · Sample data</figcaption>
@@ -120,15 +130,29 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px}
 </section>
 <section class="section" id="work" aria-labelledby="work-title">
 <div class="wrap">
-<h2 id="work-title">Security tools and projects</h2>
+<div class="section-intro">
+<div><p class="eyebrow">Hands-on security</p><h2 id="work-title">Analyst Workbench</h2>
+<p>Four browser tools for reviewing evidence. Each includes a sample you can try.</p></div>
+<a class="button" href="analyst-workbench/index.html">Open Workbench</a>
+</div>
+<div class="cards tool-grid">
+<article class="card"><h3>Indicator Extractor</h3><p>Find defanged URLs, IPv4 addresses and hashes in incident notes.</p><a href="analyst-workbench/index.html#extract-title">Extract indicators ↗</a></article>
+<article class="card"><h3>URL Inspector</h3><p>Reveal the hostname and review structural clues without visiting the link.</p><a href="analyst-workbench/index.html#inspect-title">Inspect a URL ↗</a></article>
+<article class="card"><h3>File Fingerprint</h3><p>Calculate a SHA-256 checksum and compare it with an expected value.</p><a href="analyst-workbench/index.html#fingerprint-title">Hash a file ↗</a></article>
+<article class="card"><h3>UTC Timestamp Converter</h3><p>Convert timestamps with offsets into a common UTC format.</p><a href="analyst-workbench/index.html#timestamp-title">Convert a timestamp ↗</a></article>
+</div>
+</div>
+</section>
+<section class="section feature" id="projects" aria-labelledby="projects-title">
+<div class="wrap">
+<p class="eyebrow">Source and documentation</p>
+<h2 id="projects-title">Security and IT projects</h2>
 <div class="cards">
-<article class="card"><h3>Indicator Extractor</h3><p>Pull defanged links, IPv4 addresses and file hashes out of incident notes.</p><a href="analyst-workbench/index.html#extract-title">Open the extractor ↗</a></article>
-<article class="card"><h3>URL Inspector</h3><p>Reveal the actual hostname and structural clues without visiting the link.</p><a href="analyst-workbench/index.html#inspect-title">Open the inspector ↗</a></article>
-<article class="card"><h3>File Integrity Checker</h3><p>Compare SHA-256 snapshots to identify files that were added, removed or changed.</p><a href="https://github.com/philr029/portfolio-/tree/main/incident-toolkit#file-integrity-checker">Run the integrity checker ↗</a></article>
-<article class="card"><h3>Incident Timeline Builder</h3><p>Merge event logs into one UTC timeline while keeping the original file and row for each event.</p><a href="https://github.com/philr029/portfolio-/tree/main/incident-toolkit#incident-timeline-builder">Run the timeline builder ↗</a></article>
-<article class="card"><h3>QA Testing Dashboard</h3><p>Brings website form, phone line and domain health checks together with HTML and JSON reporting.</p><a href="https://github.com/philr029/site-test-phone-test-and-domain-checks">View project ↗</a></article>
-<article class="card"><h3>Phone Test Engine</h3><p>Captures call outcomes through Twilio callbacks and exports results to CSV. A local simulation mode lets users try the workflow.</p><a href="https://github.com/philr029/Phone-test-engine-">View project ↗</a></article>
-<article class="card"><h3>Automation Agents</h3><p>A Python framework for tasks like file organisation and repository summaries. Dry runs let users review proposed actions.</p><a href="https://github.com/philr029/Automation-Agents">View project ↗</a></article>
+<article class="card"><h3>File Integrity Checker</h3><p>Compare SHA-256 snapshots to identify files added, removed or changed.</p><a href="https://github.com/philr029/portfolio-/tree/main/incident-toolkit#file-integrity-checker">View integrity checker ↗</a></article>
+<article class="card"><h3>Incident Timeline Builder</h3><p>Merge CSV logs into one UTC timeline and preserve evidence references.</p><a href="https://github.com/philr029/portfolio-/tree/main/incident-toolkit#incident-timeline-builder">View timeline builder ↗</a></article>
+<article class="card"><h3>QA Testing Dashboard</h3><p>Bring website, phone and domain checks together with HTML and JSON reports.</p><a href="https://github.com/philr029/site-test-phone-test-and-domain-checks">View QA dashboard ↗</a></article>
+<article class="card"><h3>Phone Test Engine</h3><p>Record Twilio call outcomes, export results and simulate calls locally.</p><a href="https://github.com/philr029/Phone-test-engine-">View phone test engine ↗</a></article>
+<article class="card"><h3>Automation Agents</h3><p>Review proposed file organisation and other tasks before applying changes.</p><a href="https://github.com/philr029/Automation-Agents">View agents ↗</a></article>
 </div>
 </div>
 </section>
