@@ -14,7 +14,12 @@ I built an offline Python tool that flags repeated sign-in failures and a succes
 
 ## Analyst Workbench
 
-Two browser-based tools for incident review. The **Indicator Extractor** finds and defangs URLs and IPv4 addresses and lists file hashes. The **URL Inspector** shows the hostname and flags structural clues such as embedded user information or a non-default port. Open the downloaded HTML file in your browser to use both tools with the built-in samples.
+Open the HTML file in your browser to use four local tools. Each has a built-in sample.
+
+- **Indicator Extractor** finds and defangs URLs and IPv4 addresses and lists file hashes.
+- **URL Inspector** shows the parsed hostname and flags details such as embedded user information or a non-default port.
+- **File Fingerprint** calculates SHA-256 for files up to 32 MiB and compares the result with an optional reference. Requires browser Web Crypto.
+- **UTC Timestamp Converter** normalises timezone-aware ISO 8601 timestamps for incident review.
 
 [Get the Analyst Workbench](analyst-workbench/index.html)
 
