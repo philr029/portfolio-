@@ -1,0 +1,8 @@
+timestamp,account,source_ip,outcome
+2026-01-01T09:00:00Z,analyst@example.com,192.0.2.24,failure
+2026-01-01T09:01:00Z,analyst@example.com,192.0.2.24,failure
+2026-01-01T09:02:00Z,analyst@example.com,192.0.2.24,failure
+2026-01-01T09:03:00Z,analyst@example.com,192.0.2.24,failure
+2026-01-01T09:04:00Z,analyst@example.com,192.0.2.24,failure
+2026-01-01T09:05:00Z,analyst@example.com,192.0.2.24,success
+2026-01-01T09:06:00Z,observer@example.com,198.51.100.40,success
