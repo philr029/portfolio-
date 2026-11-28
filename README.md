@@ -6,6 +6,12 @@ I build tools for everyday IT work, from checking that website forms and phone l
 
 [GitHub profile](https://github.com/philr029)
 
+## Endpoint Monitor for Windows and macOS
+
+Collect sign-in or session records, restart evidence, uptime and disk space from laptops you manage. Combine local snapshots into an offline fleet report with stale-device and log-coverage indicators.
+
+[Read the setup guide](endpoint-monitor/) · [View the synthetic report source](endpoint-monitor/demo.html)
+
 ## Cybersecurity project — Sign-in Log Triage
 
 I built an offline Python tool that flags repeated sign-in failures and a successful sign-in after a burst of failures from the same source. Each finding points to the original CSV rows so an analyst can review the evidence.
