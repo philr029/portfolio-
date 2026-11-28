@@ -8,7 +8,7 @@ I build tools for everyday IT work, from checking that website forms and phone l
 
 ## Endpoint Monitor for Windows and macOS
 
-Collect sign-in or session records, restart evidence, uptime and disk space from laptops you manage. Combine local snapshots into an offline fleet report with stale-device and log-coverage indicators.
+Collect sign-in or session records, restart evidence, uptime and disk space from laptops you manage. Combine local snapshots into a traffic-light fleet report with stale-device, log-coverage and input-idle statuses. Admin installers schedule protected background collection on both platforms.
 
 [Read the setup guide](endpoint-monitor/) · [View the synthetic report source](endpoint-monitor/demo.html)
 
