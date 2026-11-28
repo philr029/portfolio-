@@ -32,7 +32,7 @@ function Read-Events($channel, $ids) {
             }
             @{
                 id = $_.Id; record = $_.RecordId; provider = $_.ProviderName
-                timestamp = $_.TimeCreated.ToUniversalTime().ToString('o')
+                timestamp = $_.TimeCreated.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", [Globalization.CultureInfo]::InvariantCulture)
                 account = $fields['TargetUserName']
             }
         })
@@ -45,7 +45,7 @@ function Read-Events($channel, $ids) {
     }
 }
 $boot = $null
-try { $boot = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime.ToUniversalTime().ToString('o') } catch {}
+try { $boot = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", [Globalization.CultureInfo]::InvariantCulture) } catch {}
 @{
     last_boot = $boot
     Security = (Read-Events 'Security' @(4624, 4625, 4634, 4647, 4800, 4801))
