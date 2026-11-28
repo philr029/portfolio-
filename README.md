@@ -12,6 +12,12 @@ I built an offline Python tool that flags repeated sign-in failures and a succes
 
 [Run the sample and read the methodology](sign-in-triage/) · [View example findings](sign-in-triage/sample-findings.json)
 
+## Analyst Workbench
+
+Two browser-based tools for incident review. The **Indicator Extractor** finds and defangs URLs and IPv4 addresses and lists file hashes. The **URL Inspector** shows the hostname and flags structural clues such as embedded user information or a non-default port. Open the downloaded HTML file in your browser to use both tools with the built-in samples.
+
+[Get the Analyst Workbench](analyst-workbench/index.html)
+
 ## Incident Toolkit
 
 - **File Integrity Checker** compares SHA-256 snapshots to find added, removed and changed files.
