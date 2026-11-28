@@ -1,1 +1,29 @@
-# portfolio-
+# Philip Ruttley
+
+**IT operations · Cybersecurity · Automation**
+
+I build tools for everyday IT work, from checking that website forms and phone lines work to monitoring domain reputation and automating routine tasks. I’m developing my cybersecurity and Microsoft 365 administration skills alongside these projects.
+
+[GitHub profile](https://github.com/philr029)
+
+## Featured project — QA Testing Dashboard
+
+Website forms, phone lines and domain records can each fail in different ways. I brought checks for all three into one toolkit so the results can be reviewed together.
+
+- **Website QA** uses Playwright to exercise forms and check elements such as pop-ups and live chat. A submission guard controls whether tests submit forms.
+- **Phone and domain checks** use Twilio for call testing and an external domain health API with a DNS fallback.
+- **Reporting** includes a dashboard, sample spreadsheet uploads, and HTML and JSON reports.
+
+[Project and setup](https://github.com/philr029/site-test-phone-test-and-domain-checks) · [Dashboard source](https://github.com/philr029/site-test-phone-test-and-domain-checks/blob/main/docs/index.html)
+
+## Selected projects
+
+| Project | What it does |
+| --- | --- |
+| [Domain & IP Reputation Monitor](https://github.com/philr029/Domain-test-engine-) | Schedules reputation checks across multiple providers, keeps run history, and generates an Excel report showing new listings and clearances. |
+| [Phone Test Engine](https://github.com/philr029/Phone-test-engine-) | Uses Node.js, Express and Twilio callbacks to record outcomes such as voicemail, busy and no answer. Includes CSV export and a local simulation mode. |
+| [Automation Agents](https://github.com/philr029/Automation-Agents) | Uses Python to organise files, extract structured data and summarise repositories. Dry runs let users review proposed changes before applying them. |
+
+## What I’m learning
+
+I practise cybersecurity through TryHackMe and build Microsoft 365 administration skills through MS-102 study and hands-on work. I also use [small Python projects](https://github.com/philr029/Python---Learning) to practise writing command-line tools.
