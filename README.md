@@ -12,6 +12,13 @@ I built an offline Python tool that flags repeated sign-in failures and a succes
 
 [Run the sample and read the methodology](sign-in-triage/) · [View example findings](sign-in-triage/sample-findings.json)
 
+## Incident Toolkit
+
+- **File Integrity Checker** compares SHA-256 snapshots to find added, removed and changed files.
+- **Incident Timeline Builder** merges timestamped CSV logs in UTC and preserves source file and row references.
+
+[Run both tools](incident-toolkit/)
+
 ## IT automation project — QA Testing Dashboard
 
 Website forms, phone lines and domain records can each fail in different ways. I brought checks for all three into one toolkit so the results can be reviewed together.
