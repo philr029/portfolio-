@@ -6,7 +6,13 @@ I build tools for everyday IT work, from checking that website forms and phone l
 
 [GitHub profile](https://github.com/philr029)
 
-## Featured project — QA Testing Dashboard
+## Cybersecurity project — Sign-in Log Triage
+
+I built an offline Python tool that flags repeated sign-in failures and a successful sign-in after a burst of failures from the same source. Each finding points to the original CSV rows so an analyst can review the evidence.
+
+[Run the sample and read the methodology](sign-in-triage/) · [View example findings](sign-in-triage/sample-findings.json)
+
+## IT automation project — QA Testing Dashboard
 
 Website forms, phone lines and domain records can each fail in different ways. I brought checks for all three into one toolkit so the results can be reviewed together.
 
