@@ -72,7 +72,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px}
 <p class="eyebrow">Cybersecurity portfolio</p>
 <h1 id="headline">Security monitoring. Practical automation.</h1>
 <p class="lede">I’m Philip Ruttley. I build tools that surface changes in domain reputation, verify IT services, and make results easier to review.</p>
-<div class="actions"><a class="button" href="#featured">Explore the featured project</a><a href="https://github.com/philr029">View GitHub ↗</a></div>
+<div class="actions"><a class="button" href="#triage">Explore sign-in triage</a><a href="https://github.com/philr029">View GitHub ↗</a></div>
 </div>
 <figure class="report">
 <figcaption>Illustrative report · Sample data</figcaption>
@@ -86,6 +86,21 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px}
 </tbody>
 </table>
 </figure>
+</div>
+</section>
+<section class="section feature" id="triage" aria-labelledby="triage-title">
+<div class="wrap feature-grid">
+<div>
+<p class="eyebrow">Defensive security project</p>
+<h2 id="triage-title">Sign-in Log Triage</h2>
+<p>An offline Python tool that identifies repeated sign-in failures and successes that follow them. Each finding links back to the original CSV row numbers for analyst review.</p>
+<a href="https://github.com/philr029/portfolio-/tree/main/sign-in-triage">View the tool and run the sample ↗</a>
+</div>
+<div>
+<h3>Verified with synthetic events</h3>
+<p>Seven sample events produce two findings. The first marks five failures from one source. The second records a successful sign-in one minute later.</p>
+<a href="https://github.com/philr029/portfolio-/blob/main/sign-in-triage/sample-findings.json">Inspect the sample findings ↗</a>
+</div>
 </div>
 </section>
 <section class="section feature" id="featured" aria-labelledby="featured-title">
