@@ -3,16 +3,24 @@
 <style>body{font:16px/1.55 system-ui;background:#f1f4fa;color:#192435;margin:0}
 main{max-width:1040px;margin:44px auto;padding:0 20px}h1{font-size:clamp(2rem,6vw,3.5rem);letter-spacing:-.05em}
 article{background:white;margin:20px 0;padding:24px;border:1px solid #d8e1ef;border-radius:18px}
-h2{margin:0}small{font-size:.7em;color:#334d83}summary{cursor:pointer}
+h2{margin:0}.light{font-size:.65em;padding:4px 10px;border-radius:20px;white-space:normal}.green{color:#124920;background:#d8f3df}.amber{color:#633800;background:#ffedc3}.red{color:#7e1a20;background:#ffe1e3}summary{cursor:pointer}
 .table{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:8px;border-bottom:1px solid #d8e1ef}
-</style><main><h1>Endpoint Monitor</h1><p><strong>Synthetic demo</strong> · Example laptop data</p><p>2 devices · Latest available snapshot per device · Stale after 30 hours</p><article><h2>demo-mac-01 <small>Stale</small></h2>
-<p>macOS · Synthetic · Collected 2026-11-26T23:48:37.148443+00:00</p>
-<p>Last boot: Unavailable · Free disk: 34.0%</p>
-<ul><li>macOS last · limited</li></ul><details><summary>Activity (2 records)</summary>
+</style><main><h1>Endpoint Monitor</h1><p><strong>Synthetic demo</strong> · Example laptops and input activity</p><p>3 devices · Latest snapshot per device · Amber after 1 hours · Red after 2 hours · Idle at 15 minutes</p><article><h2>demo-mac-01 <small class="light amber">Low disk space</small></h2>
+<p>macOS · synthetic · Collected 2026-11-28T23:36:57.098910+00:00</p>
+<p>Last boot: 2026-11-28T23:51:57.098910+00:00 · Free disk: 16.0%</p>
+<p>Idle at capture · 20 min 0 sec since input · Demo input metadata</p>
+<ul><li>Security · ok</li></ul><details><summary>Activity (1 records)</summary>
 <div class="table"><table><thead><tr><th>Recorded time</th><th>Activity</th><th>Account</th><th>Source</th></tr></thead>
-<tbody><tr><td>Mon Nov 23 06:51</td><td>Console session recorded</td><td>—</td><td>macOS last</td></tr><tr><td>Mon Nov 23 06:51</td><td>Restart recorded</td><td>—</td><td>macOS last</td></tr></tbody></table></div></details></article><article><h2>demo-win-01 <small>Recent</small></h2>
-<p>Windows · Synthetic · Collected 2026-11-28T23:48:37.148443+00:00</p>
-<p>Last boot: 2026-11-28T21:48:37.148443+00:00 · Free disk: 52.0%</p>
-<ul><li>Security · ok</li><li>System · ok</li></ul><details><summary>Activity (4 records)</summary>
+<tbody><tr><td>2026-11-28T23:51:57.098910+00:00</td><td>Sign-in succeeded</td><td>—</td><td>Synthetic activity</td></tr></tbody></table></div></details></article><article><h2>demo-win-01 <small class="light green">Current</small></h2>
+<p>Windows · synthetic · Collected 2026-11-28T23:46:57.098910+00:00</p>
+<p>Last boot: 2026-11-28T23:51:57.098910+00:00 · Free disk: 62.0%</p>
+<p>Recent input at capture · 4 min 0 sec since input · Demo input metadata</p>
+<ul><li>Security · ok</li></ul><details><summary>Activity (1 records)</summary>
 <div class="table"><table><thead><tr><th>Recorded time</th><th>Activity</th><th>Account</th><th>Source</th></tr></thead>
-<tbody><tr><td>2026-11-28T23:48:37.148443+00:00</td><td>Sign-in failed</td><td>—</td><td>Security</td></tr><tr><td>2026-11-28T23:48:37.148443+00:00</td><td>Sign-in succeeded</td><td>—</td><td>Security</td></tr><tr><td>2026-11-28T23:48:37.148443+00:00</td><td>Boot following unclean shutdown</td><td>—</td><td>System</td></tr><tr><td>2026-11-28T23:48:37.148443+00:00</td><td>Planned shutdown or restart requested</td><td>—</td><td>System</td></tr></tbody></table></div></details></article></main></html>
+<tbody><tr><td>2026-11-28T23:51:57.098910+00:00</td><td>Sign-in succeeded</td><td>—</td><td>Synthetic activity</td></tr></tbody></table></div></details></article><article><h2>demo-win-02 <small class="light red">Overdue</small></h2>
+<p>Windows · synthetic · Collected 2026-11-28T21:36:57.098910+00:00</p>
+<p>Last boot: 2026-11-28T23:51:57.098910+00:00 · Free disk: 62.0%</p>
+<p>Input state unavailable · Demo input metadata</p>
+<ul><li>Security · ok</li></ul><details><summary>Activity (1 records)</summary>
+<div class="table"><table><thead><tr><th>Recorded time</th><th>Activity</th><th>Account</th><th>Source</th></tr></thead>
+<tbody><tr><td>2026-11-28T23:51:57.098910+00:00</td><td>Sign-in succeeded</td><td>—</td><td>Synthetic activity</td></tr></tbody></table></div></details></article></main></html>
