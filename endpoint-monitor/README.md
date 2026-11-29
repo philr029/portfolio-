@@ -99,3 +99,11 @@ demo-win,Review storage after cleanup,Support,2026-11-25,done
 ```sh
 python3 inventory.py roster.csv snapshots --tasks tasks.csv --out inventory.html
 ```
+
+## Work laptop dashboard and history
+
+From the endpoint-monitor folder run `py -3 local_dashboard.py --open` on Windows or `python3 local_dashboard.py --open` on macOS. Each run collects the local laptop and opens a dashboard with the latest fleet health and a dated board report for every archived snapshot. Reopen the saved index.html at any time. Health and history refresh when the command runs.
+
+Windows stores data under `%LOCALAPPDATA%\EndpointMonitor\Dashboard`. macOS uses `~/Library/Application Support/EndpointMonitor/Dashboard`. A private folder outside Git can be selected with `--folder`. The snapshots directory contains the source JSON. Reports stay on disk until removed under your retention policy. Restrict access to the folder according to your work device policy.
+
+To include another managed laptop, transfer its snapshot through your approved channel and run `py -3 local_dashboard.py --import device.json --open` (macOS: `python3`). Repeat imports of the same snapshot produce one history entry. The collector does not send data to GitHub. For regularly archived snapshots, schedule this command without `--open` under the workstation account that owns the dashboard. The existing background collector writes only its latest snapshot unless you arrange a periodic import.
