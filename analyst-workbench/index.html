@@ -6,17 +6,15 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#192335;font:17px/1.55 system-ui,sans-serif}main{width:min(900px,calc(100% - 32px));margin:48px auto}h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.055em;line-height:1;margin:.4em 0}.panel{background:white;border:1px solid #dadee8;border-radius:24px;padding:clamp(18px,4vw,32px);margin:24px 0}h2{margin:0}label{display:block;font-weight:650;margin-bottom:6px}textarea,input{display:block;width:100%;font:inherit;padding:11px;border:1px solid #8794aa;border-radius:10px}textarea{resize:vertical}button{margin:12px 10px 0 0;padding:10px 18px;border:0;border-radius:999px;background:#1746c3;color:white;font:inherit;font-weight:650;cursor:pointer}button[type=button]{background:#e6edff;color:#17347d}a{color:#1746c3}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf1f8;border-radius:12px;padding:14px;font-size:.9rem}pre:empty{display:none}:focus-visible{outline:3px solid #4d79f5;outline-offset:3px}
 nav{display:flex;flex-wrap:wrap;gap:8px}nav a{padding:7px 12px;background:#e6edff;border-radius:999px;text-decoration:none;font-size:.9rem}input+label{margin-top:14px}
+select{width:100%;max-width:32rem;padding:10px;font:inherit;background:white;color:#192335;border:1px solid #8794aa;border-radius:10px}
+pre[data-state]{border-left:4px solid var(--accent);background:var(--tint)}
+[data-state="done"]{--accent:#18704c;--tint:#e8f5ee}[data-state="review"]{--accent:#946000;--tint:#fff2d5}[data-state="error"]{--accent:#b62e3a;--tint:#ffebee}[data-state="busy"]{--accent:#345784;--tint:#eef3fa}
 </style>
 <main>
 <a href="https://github.com/philr029/portfolio-">‹ Portfolio on GitHub</a>
 <h1>Analyst Workbench</h1>
-<p>Review indicators, links, file fingerprints and timestamps. Input stays in this browser.</p>
-<nav aria-label="Workbench tools">
-<a href="#extract-title">Indicators</a>
-<a href="#inspect-title">URLs</a>
-<a href="#fingerprint-title">Fingerprints</a>
-<a href="#timestamp-title">Timestamps</a>
-<a href="#csv-title">CSV logs</a><a href="#diff-title">Configuration changes</a><a href="#snapshot-title">Endpoint snapshots</a></nav>
+<p>Your files and pasted text stay in this browser.</p>
+<label for="tool-picker">Choose a tool</label><select id="tool-picker"><option value="extract-title">Indicator Extractor</option><option value="inspect-title">URL Inspector</option><option value="fingerprint-title">File Fingerprint</option><option value="timestamp-title">UTC Timestamp Converter</option><option value="csv-title">CSV Log Profiler</option><option value="diff-title">JSON Configuration Comparison</option><option value="snapshot-title">Endpoint Snapshot Comparison</option></select>
 <section class="panel" aria-labelledby="extract-title">
 <h2 id="extract-title">Indicator Extractor</h2>
 <p>Find URLs, IPv4 addresses and common file hashes. URLs and IP addresses are defanged for safer copying.</p>
@@ -75,6 +73,22 @@ nav{display:flex;flex-wrap:wrap;gap:8px}nav a{padding:7px 12px;background:#e6edf
 </main>
 <script>
 'use strict';
+const picker = document.getElementById('tool-picker');
+const panels = Array.from(document.querySelectorAll('.panel'));
+function selectTool() {
+  const id = location.hash.slice(1);
+  const chosen = panels.find(panel => panel.getAttribute('aria-labelledby') === id) || panels[0];
+  picker.value = chosen.getAttribute('aria-labelledby');
+  panels.forEach(panel => { panel.hidden = panel !== chosen; });
+}
+picker.addEventListener('change', () => { location.hash = picker.value; });
+window.addEventListener('hashchange', selectTool);
+selectTool();
+function result(output, message, state = 'done') {
+  const labels = {done:'Completed', review:'Review', error:'Error', busy:'Working'};
+  output.dataset.state = state;
+  output.textContent = labels[state] + '\n' + message;
+}
 
 function defang(value) {
   return value.replace(/^http/i, 'hxxp').replaceAll('.', '[.]');
@@ -157,16 +171,17 @@ const extract = () => {
     ['IPv4 addresses', addresses],
     ['File hashes', hashes]
   ];
-  document.getElementById('extract-result').textContent = groups.map(([label, values]) =>
+  result(document.getElementById('extract-result'), groups.map(([label, values]) =>
     label + ' (' + values.length + ')\n' + (values.join('\n') || 'None found')
-  ).join('\n\n');
+  ).join('\n\n'));
 };
 const inspect = () => {
   const output = document.getElementById('inspect-result');
   try {
-    output.textContent = inspectUrl(url.value);
+    const report = inspectUrl(url.value);
+    result(output, report, report.includes('No configured structural clues found.') ? 'done' : 'review');
   } catch (error) {
-    output.textContent = error.message;
+    result(output, error.message, 'error');
   }
 };
 document.getElementById('extract-form').addEventListener('submit', event => {
@@ -204,13 +219,13 @@ async function fingerprint(file, reference) {
       throw new Error('The expected SHA-256 must contain exactly 64 hexadecimal characters.');
     }
     if (!file || file.size > 32 * 1024 * 1024) throw new Error('Choose a file up to 32 MiB.');
-    output.textContent = 'Calculating SHA-256…';
+    result(output, 'Calculating SHA-256…', 'busy');
     const digest = await sha256(await file.arrayBuffer());
     if (run !== fingerprintRun) return;
     const comparison = expected ? (digest === expected ? 'Match' : 'Mismatch') : 'No reference supplied';
-    output.textContent = ['File: ' + file.name, 'Bytes: ' + file.size, 'SHA-256: ' + digest, comparison].join('\n');
+    result(output, ['File: ' + file.name, 'Bytes: ' + file.size, 'SHA-256: ' + digest, comparison].join('\n'), comparison === 'Mismatch' ? 'review' : 'done');
   } catch (error) {
-    if (run === fingerprintRun) output.textContent = error.message;
+    if (run === fingerprintRun) result(output, error.message, 'error');
   }
 }
 
@@ -237,9 +252,9 @@ const timestamp = document.getElementById('timestamp');
 function showTimestamp() {
   const output = document.getElementById('timestamp-result');
   try {
-    output.textContent = convertTimestamp(timestamp.value);
+    result(output, convertTimestamp(timestamp.value));
   } catch (error) {
-    output.textContent = error.message;
+    result(output, error.message, 'error');
   }
 }
 document.getElementById('timestamp-form').addEventListener('submit', event => {
@@ -310,8 +325,8 @@ function compareConfigs(before, after) {
 function connectReviewTool(id, run, sample) {
   const element = name => document.getElementById(name);
   function review() {
-    try { element(id + '-output').textContent = run(); }
-    catch (error) { element(id + '-output').textContent = error.message; }
+    try { result(element(id + '-output'), run()); }
+    catch (error) { result(element(id + '-output'), error.message, 'error'); }
   }
   element(id + '-form').addEventListener('submit', event => { event.preventDefault(); review(); });
   element(id + '-sample').addEventListener('click', () => { sample(); review(); });
@@ -372,9 +387,9 @@ document.getElementById('snapshot-form').addEventListener('submit', async event 
     const files = ['snapshot-one','snapshot-two'].map(id => document.getElementById(id).files[0]);
     if (files.some(file => !file || file.size > 8 * 1024 * 1024)) throw new Error('Choose two JSON files up to 8 MiB each.');
     const data = await Promise.all(files.map(async file => JSON.parse(await file.text())));
-    if (request === snapshotRequest) snapshotOutput.textContent = compareEndpoints(...data);
+    if (request === snapshotRequest) result(snapshotOutput, compareEndpoints(...data));
   } catch (error) {
-    if (request === snapshotRequest) snapshotOutput.textContent = error instanceof SyntaxError ? 'A selected file contains invalid JSON.' : error.message;
+    if (request === snapshotRequest) result(snapshotOutput, error instanceof SyntaxError ? 'A selected file contains invalid JSON.' : error.message, 'error');
   }
 });
 document.getElementById('snapshot-sample').addEventListener('click', () => {
@@ -383,7 +398,7 @@ document.getElementById('snapshot-sample').addEventListener('click', () => {
     free_disk_percent:27, last_boot_utc:null, sources:{Security:{status:'unavailable'}}};
   const second = {...first, collected_utc:'2026-01-02T10:00:00Z', free_disk_percent:22,
     last_boot_utc:'2026-01-02T08:00:00Z', sources:{Security:{status:'ok'}}};
-  snapshotOutput.textContent = compareEndpoints(first, second);
+  result(snapshotOutput, compareEndpoints(first, second));
 });
 </script>
 </html>
