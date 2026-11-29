@@ -73,3 +73,15 @@ Tune the freshness cutoff with `fleet --stale-hours`. Run the fleet command agai
 Background jobs have no network listener or upload function. Keep the installed program, interpreter, logs and fleet reports under admin control. Only move snapshots through an existing authenticated, encrypted company channel with restricted access. Manage user notice, access, and retention through your organisation’s existing policies.
 
 [Microsoft session metadata reference](https://learn.microsoft.com/en-us/windows/win32/api/wtsapi32/ns-wtsapi32-wtsinfow) · [Apple launchd guide](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)
+
+## Endpoint inventory and changes
+
+Create a CSV with a `device` header and one unique collector device ID per row. Put JSON snapshots in a separate private directory. Keep timestamped copies from successive collections to see changes between the two latest snapshots per laptop.
+
+```sh
+python3 inventory.py roster.csv snapshots --hours 24 --out inventory.html
+```
+
+The report includes enrolled laptops that have never submitted a snapshot, late check-ins, and devices outside the roster. It compares OS versions, free disk space (changes of at least one percentage point), and changes to previously recorded log-source statuses. Freshness reflects the collection timestamp. Render the report again to update it.
+
+For a private dashboard of the current laptop, run `python3 my_laptop.py --board --out board-dashboard.html`. Add `--watch` for minute-by-minute updates while running. On Windows, use `py -3` in place of `python3`.
