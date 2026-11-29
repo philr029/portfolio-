@@ -57,3 +57,7 @@ Website forms, phone lines and domain records can each fail in different ways. I
 ## What I’m learning
 
 I practise cybersecurity through TryHackMe and build Microsoft 365 administration skills through MS-102 study and hands-on work. I also use [small Python projects](https://github.com/philr029/Python---Learning) to practise writing command-line tools.
+
+### Endpoint inventory and change reporting
+
+Compare enrolled laptops with their latest check-ins and review changes in operating systems, disk space and log coverage. [Setup and usage](endpoint-monitor/#endpoint-inventory-and-changes)
