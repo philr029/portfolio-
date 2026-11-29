@@ -14,7 +14,7 @@ pre[data-state]{border-left:4px solid var(--accent);background:var(--tint)}
 <a href="https://github.com/philr029/portfolio-">‹ Portfolio on GitHub</a>
 <h1>Analyst Workbench</h1>
 <p>Your files and pasted text stay in this browser.</p>
-<label for="tool-picker">Choose a tool</label><select id="tool-picker"><option value="extract-title">Indicator Extractor</option><option value="inspect-title">URL Inspector</option><option value="fingerprint-title">File Fingerprint</option><option value="timestamp-title">UTC Timestamp Converter</option><option value="csv-title">CSV Log Profiler</option><option value="diff-title">JSON Configuration Comparison</option><option value="snapshot-title">Endpoint Snapshot Comparison</option></select>
+<label for="tool-picker">Choose a tool</label><select id="tool-picker"><option value="extract-title">Indicator Extractor</option><option value="inspect-title">URL Inspector</option><option value="fingerprint-title">File Fingerprint</option><option value="timestamp-title">UTC Timestamp Converter</option><option value="csv-title">CSV Log Profiler</option><option value="diff-title">JSON Configuration Comparison</option><option value="snapshot-title">Endpoint Snapshot Comparison</option><option value="cert-title">Certificate Expiry Checker</option><option value="manifest-title">Checksum List Verifier</option></select>
 <section class="panel" aria-labelledby="extract-title">
 <h2 id="extract-title">Indicator Extractor</h2>
 <p>Find URLs, IPv4 addresses and common file hashes. URLs and IP addresses are defanged for safer copying.</p>
@@ -70,6 +70,8 @@ pre[data-state]{border-left:4px solid var(--accent);background:var(--tint)}
 <form id="snapshot-form"><label for="snapshot-one">First snapshot</label><input type="file" accept=".json,application/json" id="snapshot-one" required>
 <label for="snapshot-two">Second snapshot</label><input type="file" accept=".json,application/json" id="snapshot-two" required>
 <button>Review changes</button><button type="button" id="snapshot-sample">Try sample</button></form><pre id="snapshot-output" role="status"></pre></section>
+<section class="panel" aria-labelledby="cert-title"><h2 id="cert-title">Certificate Expiry Checker</h2><p>Read the validity dates from one PEM certificate. This checks dates only. Trust chains, revocation and hostnames require separate checks.</p><form id="cert-form"><label for="pem">PEM certificate</label><textarea id="pem" maxlength="100000" rows="5" required></textarea><button>Check dates</button><button type="button" id="cert-demo">Try sample</button></form><pre id="cert-out" role="status"></pre></section>
+<section class="panel" aria-labelledby="manifest-title"><h2 id="manifest-title">Checksum List Verifier</h2><p>Match local files to a SHA-256 list. Use one digest and filename per line. Select files from one folder, up to 32 MiB each.</p><form id="manifest-form"><label for="manifest">Checksum list</label><textarea id="manifest" maxlength="100000" rows="4" required></textarea><label for="manifest-files">Files</label><input id="manifest-files" type="file" multiple required><button>Verify files</button><button type="button" id="manifest-demo">Try sample</button></form><pre id="manifest-out" role="status"></pre></section>
 </main>
 <script>
 'use strict';
@@ -400,5 +402,103 @@ document.getElementById('snapshot-sample').addEventListener('click', () => {
     last_boot_utc:'2026-01-02T08:00:00Z', sources:{Security:{status:'ok'}}};
   result(snapshotOutput, compareEndpoints(first, second));
 });
+
+function certificateDates(pem) {
+  const match = /^-----BEGIN CERTIFICATE-----\s+([A-Za-z0-9+/=\s]+?)\s+-----END CERTIFICATE-----$/.exec(pem.trim());
+  if (!match) throw Error('Paste one PEM certificate.');
+  const bytes = Uint8Array.from(atob(match[1].replace(/\s/g,'')), c => c.charCodeAt(0));
+  function field(offset, limit, expected) {
+    if (offset + 2 > limit) throw Error('Truncated certificate.');
+    const tag = bytes[offset++];
+    if (expected !== undefined && tag !== expected) throw Error('Unexpected certificate structure.');
+    let length = bytes[offset++];
+    if (length >= 128) {
+      const count = length - 128;
+      if (!count || count > 4 || offset + count > limit) throw Error('Invalid certificate length.');
+      length = 0;
+      for (let i = 0; i < count; i++) length = length * 256 + bytes[offset++];
+    }
+    if (offset + length > limit) throw Error('Incomplete certificate field.');
+    return {tag, start:offset, end:offset + length};
+  }
+  const root = field(0,bytes.length,48);
+  if (root.end !== bytes.length) throw Error('Unexpected trailing certificate data.');
+  const body = field(root.start,root.end,48);
+  let i = body.start;
+  if (bytes[i] === 160) i = field(i,body.end,160).end;
+  for (const tag of [2,48,48]) i = field(i,body.end,tag).end;
+  const validity = field(i,body.end,48);
+  function readTime(part) {
+    let text = new TextDecoder().decode(bytes.slice(part.start,part.end));
+    if (part.tag === 23 && /^\d{12}Z$/.test(text)) text = (+text.slice(0,2) < 50 ? '20' : '19') + text;
+    else if (part.tag !== 24 || !/^\d{14}Z$/.test(text)) throw Error('Unsupported certificate date format.');
+    const iso = text.replace(/(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)Z/,'$1-$2-$3T$4:$5:$6.000Z');
+    const date = new Date(iso);
+    if (!Number.isFinite(+date) || date.toISOString() !== iso) throw Error('Invalid certificate date.');
+    return date;
+  }
+  const first = field(validity.start,validity.end), second = field(first.end,validity.end);
+  if (second.end !== validity.end) throw Error('Unexpected validity fields.');
+  const start = readTime(first), end = readTime(second);
+  if (end < start) throw Error('Invalid validity interval.');
+  return {start,end};
+}
+function checkCertificate() {
+  const output = document.getElementById('cert-out');
+  try {
+    const {start,end} = certificateDates(document.getElementById('pem').value);
+    const now = Date.now(), days = Math.floor((end-now)/86400000);
+    const state = now < start ? 'Not yet valid' : now > end ? 'Expired' : 'Within validity period';
+    result(output,[state,'Valid from: '+start.toISOString(),'Expires: '+end.toISOString(),...(now <= end ? ['Full days until expiry: '+days] : [])].join('\n'), now < start || days < 30 ? 'review' : 'done');
+  } catch (error) { result(output,error.message,'error'); }
+}
+document.getElementById('cert-form').addEventListener('submit',e=>{e.preventDefault();checkCertificate();});
+document.getElementById('cert-demo').addEventListener('click',()=>{document.getElementById('pem').value = "-----BEGIN CERTIFICATE-----\nMIICGzCCAcICCQD+XAAPa81IAzAKBggqhkjOPQQDAjAcMRowGAYDVQQDDBF3b3Jr\nYmVuY2guZXhhbXBsZTAeFw0yNjExMjkxMjM1MjlaFw0yNzExMjkxMjM1MjlaMBwx\nGjAYBgNVBAMMEXdvcmtiZW5jaC5leGFtcGxlMIIBSzCCAQMGByqGSM49AgEwgfcC\nAQEwLAYHKoZIzj0BAQIhAP////8AAAABAAAAAAAAAAAAAAAA////////////////\nMFsEIP////8AAAABAAAAAAAAAAAAAAAA///////////////8BCBaxjXYqjqT57Pr\nvVV2mIa8ZR0GsMxTsPY7zjw+J9JgSwMVAMSdNgiG5wSTamZ44ROdJreBn36QBEEE\naxfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpZP40Li/hp/m47n60p8D54W\nK84zV2sxXs7LtkBoN79R9QIhAP////8AAAAA//////////+85vqtpxeehPO5ysL8\nYyVRAgEBA0IABGMopt/iexN4vusdGsfIIlOUNMT6EfMbhBssnbKzrQ8DpcdRie/7\nx8fw1KQBXtIj6LXQ3x4kbovZm7128qyNsuYwCgYIKoZIzj0EAwIDRwAwRAIgSimn\noMLQEul2JG4QGEdPig8+lvltXAa2sfShbEdlblkCIDWD0YEbk6UklRTWs6Cd9BUx\numwz5Hrm6dl8t0hQ2uaM\n-----END CERTIFICATE-----\n";checkCertificate();});
+
+async function verifyManifest(text, files) {
+  const expected = new Map(), chosen = new Map();
+  for (const line of text.split(/\r?\n/).filter(line => line.trim())) {
+    const match = /^([a-f0-9]{64})[ \t]+[*]?([^/\\]+)$/i.exec(line);
+    if (!match || expected.has(match[2])) throw Error('Use unique filenames without folder paths and a 64-character SHA-256 digest on every line.');
+    expected.set(match[2], match[1].toLowerCase());
+  }
+  if (!expected.size) throw Error('Enter at least one checksum.');
+  for (const file of files) {
+    if (chosen.has(file.name)) throw Error('Select files with distinct names.');
+    chosen.set(file.name,file);
+  }
+  const lines = [];
+  let matches = 0;
+  for (const [name,digest] of expected) {
+    const file = chosen.get(name);
+    let status = 'Missing file';
+    if (file) {
+      if (file.size > 32*1024*1024) status = 'Skipped (over 32 MiB)';
+      else if (await sha256(await file.arrayBuffer()) === digest) { status = 'Match'; matches++; }
+      else status = 'Mismatch';
+    }
+    lines.push(status+' · '+name);
+  }
+  for (const name of chosen.keys()) if (!expected.has(name)) lines.push('Absent from list · '+name);
+  return {message:matches+' of '+expected.size+' expected files matched\n'+lines.join('\n'), state:matches===lines.length?'done':'review'};
+}
+let manifestRequest = 0;
+async function showManifest(text, files) {
+  const ticket = ++manifestRequest, output = document.getElementById('manifest-out');
+  result(output,'Checking files…','busy');
+  try {
+    const report = await verifyManifest(text,files);
+    if (ticket===manifestRequest) result(output,report.message,report.state);
+  } catch(error) { if (ticket===manifestRequest) result(output,error.message,'error'); }
+}
+document.getElementById('manifest-form').addEventListener('submit',e=>{
+  e.preventDefault();showManifest(document.getElementById('manifest').value,Array.from(document.getElementById('manifest-files').files));
+});
+document.getElementById('manifest-demo').addEventListener('click',()=>{
+  const text = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  sample.txt';
+  document.getElementById('manifest').value = text;
+  showManifest(text,[new File(['abc'],'sample.txt')]);
+});
+
 </script>
 </html>
