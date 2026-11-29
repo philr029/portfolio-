@@ -85,3 +85,17 @@ python3 inventory.py roster.csv snapshots --hours 24 --out inventory.html
 The report includes enrolled laptops that have never submitted a snapshot, late check-ins, and devices outside the roster. It compares OS versions, free disk space (changes of at least one percentage point), and changes to previously recorded log-source statuses. Freshness reflects the collection timestamp. Render the report again to update it.
 
 For a private dashboard of the current laptop, run `python3 my_laptop.py --board --out board-dashboard.html`. Add `--watch` for minute-by-minute updates while running. On Windows, use `py -3` in place of `python3`.
+
+## Device maintenance queue
+
+Supply a private task CSV to track work alongside each device’s last check-in. Open tasks appear first in deadline order. Deadlines use the UTC calendar date. Set a row’s status to `done` and regenerate the report when the work is complete.
+
+```csv
+device,task,owner,due,status
+demo-mac,Verify boot log coverage,IT Operations,2026-12-01,open
+demo-win,Review storage after cleanup,Support,2026-11-25,done
+```
+
+```sh
+python3 inventory.py roster.csv snapshots --tasks tasks.csv --out inventory.html
+```
