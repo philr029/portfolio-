@@ -16,7 +16,7 @@ nav{display:flex;flex-wrap:wrap;gap:8px}nav a{padding:7px 12px;background:#e6edf
 <a href="#inspect-title">URLs</a>
 <a href="#fingerprint-title">Fingerprints</a>
 <a href="#timestamp-title">Timestamps</a>
-</nav>
+<a href="#csv-title">CSV logs</a><a href="#diff-title">Configuration changes</a></nav>
 <section class="panel" aria-labelledby="extract-title">
 <h2 id="extract-title">Indicator Extractor</h2>
 <p>Find URLs, IPv4 addresses and common file hashes. URLs and IP addresses are defanged for safer copying.</p>
@@ -59,6 +59,14 @@ nav{display:flex;flex-wrap:wrap;gap:8px}nav a{padding:7px 12px;background:#e6edf
 </form>
 <pre id="timestamp-result" role="status"></pre>
 </section>
+<section class="panel" aria-labelledby="csv-title">
+<h2 id="csv-title">CSV Log Profiler</h2><p>Check an export for empty cells, uneven rows and repeated records before analysing it.</p>
+<form id="csv-form"><label for="csv-input">CSV with header row</label><textarea id="csv-input" rows="5" maxlength="200000" required></textarea>
+<button>Profile CSV</button><button type="button" id="csv-sample">Try sample</button></form><pre role="status" id="csv-output"></pre></section>
+<section class="panel" aria-labelledby="diff-title">
+<h2 id="diff-title">JSON Configuration Comparison</h2><p>Compare parsed configurations. Changed paths use JSON Pointer notation and arrays are compared by index.</p>
+<form id="diff-form"><label for="before-json">Before</label><textarea id="before-json" rows="4" maxlength="100000" required></textarea><label for="after-json">After</label><textarea id="after-json" rows="4" maxlength="100000" required></textarea>
+<button>Compare configurations</button><button type="button" id="diff-sample">Try sample</button></form><pre role="status" id="diff-output"></pre></section>
 </main>
 <script>
 'use strict';
@@ -236,6 +244,79 @@ document.getElementById('timestamp-form').addEventListener('submit', event => {
 document.getElementById('timestamp-sample').addEventListener('click', () => {
   timestamp.value = '2026-01-01T10:02:00+01:00';
   showTimestamp();
+});
+
+function profileCsv(input) {
+  const text = input.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const rows = [];
+  let row = [], field = '', state = 'plain';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (state === 'quoted') {
+      if (ch !== '"') field += ch;
+      else if (text[i + 1] === '"') { field += '"'; i++; }
+      else state = 'closed';
+    } else if (ch === ',' || ch === '\n') {
+      row.push(field);
+      if (ch === '\n') { rows.push(row); row = []; }
+      field = ''; state = 'plain';
+    } else if (ch === '"' && !field && state === 'plain') state = 'quoted';
+    else if (state === 'closed' || ch === '"') throw new Error('Invalid quoting near character ' + (i + 1));
+    else field += ch;
+  }
+  if (state === 'quoted') throw new Error('The CSV contains an unclosed quoted field.');
+  if (text && !text.endsWith('\n')) { row.push(field); rows.push(row); }
+  const header = rows.shift();
+  if (!header || header.every(value => !value.trim())) throw new Error('A header row is required.');
+  const missing = header.map(() => 0), seen = new Set();
+  let repeats = 0, uneven = 0;
+  for (const record of rows) {
+    if (record.length !== header.length) uneven++;
+    header.forEach((_, i) => { if (!(record[i] || '').trim()) missing[i]++; });
+    const key = JSON.stringify(record);
+    if (seen.has(key)) repeats++;
+    seen.add(key);
+  }
+  return ['Data rows: ' + rows.length, 'Repeated rows beyond first occurrence: ' + repeats,
+    'Rows with unexpected field count: ' + uneven, '', 'Missing values by column',
+    ...header.map((name, i) => (i+1) + '. ' + (name || '(unnamed)') + ': ' + missing[i])].join('\n');
+}
+
+function compareConfigs(before, after) {
+  const changes = [];
+  function visit(a, b, path, depth) {
+    if (depth > 150) throw new Error('Configuration nesting exceeds the supported depth.');
+    if (a === b) return;
+    if (a === undefined || b === undefined || !a || !b || typeof a !== 'object' ||
+        typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) {
+      const kind = a === undefined ? 'Added' : b === undefined ? 'Removed' : 'Changed';
+      changes.push(kind + '  ' + (path || '(document root)'));
+      return;
+    }
+    for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      const pointer = path + '/' + key.replace(/~/g, '~0').replace(/\//g, '~1');
+      visit(Object.hasOwn(a, key) ? a[key] : undefined, Object.hasOwn(b, key) ? b[key] : undefined, pointer, depth + 1);
+    }
+  }
+  visit(JSON.parse(before), JSON.parse(after), '', 0);
+  return changes.length ? changes.length + ' changed paths\n' + changes.join('\n') : 'No differences found.';
+}
+
+function connectReviewTool(id, run, sample) {
+  const element = name => document.getElementById(name);
+  function review() {
+    try { element(id + '-output').textContent = run(); }
+    catch (error) { element(id + '-output').textContent = error.message; }
+  }
+  element(id + '-form').addEventListener('submit', event => { event.preventDefault(); review(); });
+  element(id + '-sample').addEventListener('click', () => { sample(); review(); });
+}
+connectReviewTool('csv', () => profileCsv(document.getElementById('csv-input').value), () => {
+  document.getElementById('csv-input').value = 'event,device,owner\nrestart,laptop-01,IT\nrestart,laptop-01,IT\nlogin,laptop-02,';
+});
+connectReviewTool('diff', () => compareConfigs(document.getElementById('before-json').value, document.getElementById('after-json').value), () => {
+  document.getElementById('before-json').value = '{"logging":{"retentionDays":7},"legacy":true}';
+  document.getElementById('after-json').value = '{"logging":{"retentionDays":30},"audit":true}';
 });
 </script>
 </html>
