@@ -16,7 +16,7 @@ nav{display:flex;flex-wrap:wrap;gap:8px}nav a{padding:7px 12px;background:#e6edf
 <a href="#inspect-title">URLs</a>
 <a href="#fingerprint-title">Fingerprints</a>
 <a href="#timestamp-title">Timestamps</a>
-<a href="#csv-title">CSV logs</a><a href="#diff-title">Configuration changes</a></nav>
+<a href="#csv-title">CSV logs</a><a href="#diff-title">Configuration changes</a><a href="#snapshot-title">Endpoint snapshots</a></nav>
 <section class="panel" aria-labelledby="extract-title">
 <h2 id="extract-title">Indicator Extractor</h2>
 <p>Find URLs, IPv4 addresses and common file hashes. URLs and IP addresses are defanged for safer copying.</p>
@@ -67,6 +67,11 @@ nav{display:flex;flex-wrap:wrap;gap:8px}nav a{padding:7px 12px;background:#e6edf
 <h2 id="diff-title">JSON Configuration Comparison</h2><p>Compare parsed configurations. Changed paths use JSON Pointer notation and arrays are compared by index.</p>
 <form id="diff-form"><label for="before-json">Before</label><textarea id="before-json" rows="4" maxlength="100000" required></textarea><label for="after-json">After</label><textarea id="after-json" rows="4" maxlength="100000" required></textarea>
 <button>Compare configurations</button><button type="button" id="diff-sample">Try sample</button></form><pre role="status" id="diff-output"></pre></section>
+<section class="panel" aria-labelledby="snapshot-title"><h2 id="snapshot-title">Endpoint Snapshot Comparison</h2>
+<p>Choose two Endpoint Monitor JSON snapshots from the same laptop, in either order. Files are processed locally.</p>
+<form id="snapshot-form"><label for="snapshot-one">First snapshot</label><input type="file" accept=".json,application/json" id="snapshot-one" required>
+<label for="snapshot-two">Second snapshot</label><input type="file" accept=".json,application/json" id="snapshot-two" required>
+<button>Review changes</button><button type="button" id="snapshot-sample">Try sample</button></form><pre id="snapshot-output" role="status"></pre></section>
 </main>
 <script>
 'use strict';
@@ -317,6 +322,68 @@ connectReviewTool('csv', () => profileCsv(document.getElementById('csv-input').v
 connectReviewTool('diff', () => compareConfigs(document.getElementById('before-json').value, document.getElementById('after-json').value), () => {
   document.getElementById('before-json').value = '{"logging":{"retentionDays":7},"legacy":true}';
   document.getElementById('after-json').value = '{"logging":{"retentionDays":30},"audit":true}';
+});
+
+function snapshotTime(value) {
+  if (typeof value !== 'string' || !/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) return NaN;
+  return Date.parse(value);
+}
+function readSnapshot(data) {
+  if (!data || data.schema !== 1 || typeof data.device !== 'string' || !data.device.trim() ||
+      typeof data.os !== 'string' || !Number.isFinite(snapshotTime(data.collected_utc)) ||
+      !Number.isFinite(data.free_disk_percent) || data.free_disk_percent < 0 || data.free_disk_percent > 100 ||
+      !data.sources || typeof data.sources !== 'object' || Array.isArray(data.sources) ||
+      Object.values(data.sources).some(item => !item || typeof item.status !== 'string') ||
+      (data.last_boot_utc != null && !Number.isFinite(snapshotTime(data.last_boot_utc)))) {
+    throw new Error('Choose a valid schema 1 Endpoint Monitor snapshot.');
+  }
+  return data;
+}
+function compareEndpoints(first, second) {
+  const [old, recent] = [readSnapshot(first), readSnapshot(second)].sort(
+    (a,b) => snapshotTime(a.collected_utc) - snapshotTime(b.collected_utc));
+  if (old.device !== recent.device) throw new Error('Choose snapshots with the same device ID.');
+  if (snapshotTime(old.collected_utc) === snapshotTime(recent.collected_utc)) throw new Error('Choose two different collection times.');
+  const disk = recent.free_disk_percent - old.free_disk_percent;
+  const lines = [recent.device, old.collected_utc + ' → ' + recent.collected_utc, '',
+    'OS: ' + (old.os === recent.os ? 'unchanged · ' + recent.os : old.os + ' → ' + recent.os),
+    'Disk free: ' + old.free_disk_percent + '% → ' + recent.free_disk_percent + '% (' +
+      (disk > 0 ? '+' : '') + disk.toFixed(1) + ' percentage points)'];
+  const beforeBoot = snapshotTime(old.last_boot_utc), afterBoot = snapshotTime(recent.last_boot_utc);
+  lines.push('Last boot: ' + (Number.isFinite(beforeBoot) && beforeBoot === afterBoot
+    ? 'unchanged · ' + recent.last_boot_utc : (old.last_boot_utc || 'Unavailable') + ' → ' + (recent.last_boot_utc || 'Unavailable')));
+  const changes = [];
+  function describe(map, name) {
+    if (!Object.hasOwn(map, name)) return 'absent';
+    return map[name].status + (map[name].limit_reached ? ' (event cap reached)' : '');
+  }
+  for (const name of [...new Set([...Object.keys(old.sources), ...Object.keys(recent.sources)])].sort()) {
+    const earlier = describe(old.sources, name), later = describe(recent.sources, name);
+    if (earlier !== later) changes.push(name + ': ' + earlier + ' → ' + later);
+  }
+  return [...lines, '', 'Log coverage changes', ...(changes.length ? changes : ['No coverage changes recorded.'])].join('\n');
+}
+let snapshotRequest = 0;
+const snapshotOutput = document.getElementById('snapshot-output');
+document.getElementById('snapshot-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const request = ++snapshotRequest;
+  try {
+    const files = ['snapshot-one','snapshot-two'].map(id => document.getElementById(id).files[0]);
+    if (files.some(file => !file || file.size > 8 * 1024 * 1024)) throw new Error('Choose two JSON files up to 8 MiB each.');
+    const data = await Promise.all(files.map(async file => JSON.parse(await file.text())));
+    if (request === snapshotRequest) snapshotOutput.textContent = compareEndpoints(...data);
+  } catch (error) {
+    if (request === snapshotRequest) snapshotOutput.textContent = error instanceof SyntaxError ? 'A selected file contains invalid JSON.' : error.message;
+  }
+});
+document.getElementById('snapshot-sample').addEventListener('click', () => {
+  snapshotRequest++;
+  const first = {schema:1, device:'Demo laptop', os:'Demo OS 1', collected_utc:'2026-01-01T10:00:00Z',
+    free_disk_percent:27, last_boot_utc:null, sources:{Security:{status:'unavailable'}}};
+  const second = {...first, collected_utc:'2026-01-02T10:00:00Z', free_disk_percent:22,
+    last_boot_utc:'2026-01-02T08:00:00Z', sources:{Security:{status:'ok'}}};
+  snapshotOutput.textContent = compareEndpoints(first, second);
 });
 </script>
 </html>
